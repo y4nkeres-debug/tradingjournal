@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dziennik tradingowy</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,29 @@ th a{cursor:pointer}.cal div[data-day]{cursor:pointer}.checks{display:grid;grid-
 .bars{display:flex;gap:3px;height:180px}.bars span{flex:1;position:relative;max-width:22px}.bars i{position:absolute;left:0;right:0;background:var(--up);border-radius:3px}
 dialog{max-height:92vh}nav button:nth-of-type(9)::before{content:"⚙"}
 @media print{nav,header button,#print{display:none}.card{break-inside:avoid}}
+.th.big img{width:260px;height:170px}#view tr:has([data-e]){cursor:pointer}
+/* fiolet + telefon */
+:root{--bg:#f6f3fc;--card:#fff;--ink:#1d1630;--mut:#6f6689;--line:#e7e0f5;--acc:#7c3aed;--soft:#f0e9fe;--side:#fff}
+[data-t=dark]{--bg:#0f0b1a;--card:#191229;--ink:#eeeafb;--mut:#9d93bb;--line:#2e2347;--acc:#8b5cf6;--soft:#2a1d4d;--side:#140e23;--up:#34d399;--dn:#fb6f84}
+.pri{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0}
+@media(max-width:760px){
+body{display:block;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;flex-direction:row;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);z-index:5}
+nav button{flex:none;min-width:74px;flex-direction:column;gap:0;padding:7px 8px;font-size:11px;justify-content:center}nav button::before{font-size:19px}
+main{padding:14px 12px}h1{font-size:21px}header{margin-bottom:12px}main>header>div{display:flex;gap:8px;width:100%}main>header .pri{flex:1;padding:12px}
+input,select,textarea{font-size:16px;min-width:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two,#view .kpi:first-child,#view .kpi:nth-child(4){grid-template-columns:1fr;grid-column:1/-1}
+.card{padding:13px;margin-bottom:10px}.card strong,.kpi strong{font-size:19px;overflow-wrap:anywhere}.ring{width:44px;height:44px}svg{height:190px}
+.cal{gap:3px}.cal div{padding:2px;min-height:50px;font-size:9px;text-align:center}.cal b{font-size:10px}
+dialog{width:100vw!important;max-width:100vw;max-height:100dvh;border-radius:14px;padding:16px}
+.f,.checks{grid-template-columns:1fr}.th.big img{width:100%;height:auto}.th.big figure{width:100%}
+table:has([data-k]),table:has([data-k]) tbody{display:block;white-space:normal}
+table:has([data-k]) tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;margin-bottom:9px;padding:8px}
+table:has([data-k]) td{border:0;padding:3px}
+table:has([data-k]) td:nth-child(4),table:has([data-k]) td:nth-child(5),table:has([data-k]) td:nth-child(6){display:none}
+table:has([data-k]) td:last-child{grid-column:1/-1;display:flex;gap:6px}td button{padding:8px 12px}
+table:has([data-k]) tr:first-child{display:flex;flex-wrap:wrap;gap:4px}table:has([data-k]) th{border:0;padding:3px 6px}table:has([data-k]) th:nth-child(4),table:has([data-k]) th:nth-child(5),table:has([data-k]) th:nth-child(6),table:has([data-k]) th:last-child{display:none}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -296,6 +319,16 @@ if(SB_URL){
 }
 defaults();
 if(!SB_URL&&!db.trades.length&&!db.seen){demo();db.seen=1;save()}
+/* podgląd transakcji */
+document.body.insertAdjacentHTML('beforeend','<dialog id="det" style="width:min(900px,96vw)"></dialog>');
+document.body.append($('#zoom'));
+$('#view').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||e.target.closest('button,a'))return;
+ const id=tr.querySelector('[data-e]')?.dataset.e,t=db.trades.find(x=>x.id===id);if(!t)return;
+ const info=fields.filter(([k,,y])=>y!=='area'&&t[k]).map(([k,l])=>card(k==='pnl'?'Wynik':l,esc(String(t[k]).replace('T',' ')))).join('');
+ const text=fields.filter(([k,,y])=>y==='area'&&t[k]).map(([k,l])=>`<div class="card"><small>${l}</small><p style="white-space:pre-wrap">${esc(t[k])}</p></div>`).join('');
+ const pic=(t.imgs||[]).map(i=>thumb(IMG[i],null,db.ik?.[i]||'')).join('');
+ $('#det').innerHTML=`<header><h3>${esc(t.symbol)} ${esc(t.side)}: <span class="${col(net(t))}">${money(net(t))}</span> ${R(t)}</h3><div><button id="de">Edytuj</button> <button id="dc">Zamknij</button></div></header><div class="th big">${pic||'<p>Brak screenów.</p>'}</div><br>${text}<div class="grid strip">${info}</div>${mist(t).length?`<p class="dn">Błędy: ${esc(mist(t).join(', '))}</p>`:''}`;
+ $('#dc').onclick=()=>$('#det').close();$('#de').onclick=()=>{$('#det').close();open(t)};$('#det').showModal()});
 render();
 if(!SB_URL)try{const q=indexedDB.open('dziennik-img',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>{idb=q.result;const c=idb.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){IMG[r.key]=r.value;r.continue()}else render()}}}catch(e){}
 </script>
