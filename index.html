@@ -1,812 +1,303 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Gdzie dzisiaj jemy? 🍽️</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dziennik tradingowy</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg-deep:#1E1226;
-    --bg-mid:#2C1832;
-    --bg-glow:#3A2140;
-    --card-bg:#FFF8F1;
-    --card-bg-soft:#FBEFE3;
-    --ink:#2B1830;
-    --ink-soft:#6B5A72;
-    --coral:#FF6F5E;
-    --coral-deep:#E4523F;
-    --gold:#FFC15E;
-    --mint:#5FD9AE;
-    --mint-deep:#39B98D;
-    --text-light:#FBEFE3;
-    --text-muted:#C9B7D1;
-    --radius-lg:26px;
-    --radius-md:18px;
-    --shadow-soft: 0 20px 45px -20px rgba(0,0,0,0.55);
-    font-size:16px;
-  }
-
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    min-height:100vh;
-    background:
-      radial-gradient(circle at 15% 10%, var(--bg-glow) 0%, transparent 45%),
-      radial-gradient(circle at 85% 85%, #3d1f46 0%, transparent 50%),
-      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 60%, var(--bg-deep) 100%);
-    background-attachment:fixed;
-    font-family:'Plus Jakarta Sans', sans-serif;
-    color:var(--text-light);
-    overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-
-  h1,h2,h3, .display{
-    font-family:'Fraunces', serif;
-    font-weight:600;
-    letter-spacing:-0.01em;
-  }
-
-  button{
-    font-family:inherit;
-    cursor:pointer;
-    border:none;
-    outline-offset:3px;
-  }
-  button:focus-visible{ outline:2px solid var(--gold); }
-
-  .app{
-    max-width:900px;
-    margin:0 auto;
-    padding:28px 20px 90px;
-    min-height:100vh;
-    position:relative;
-  }
-
-  /* floating ambient blobs */
-  .blob{
-    position:fixed;
-    border-radius:50%;
-    filter:blur(60px);
-    opacity:0.35;
-    pointer-events:none;
-    z-index:0;
-    animation: float 14s ease-in-out infinite;
-  }
-  .blob.b1{ width:280px; height:280px; background:var(--coral); top:-80px; left:-80px; }
-  .blob.b2{ width:320px; height:320px; background:var(--mint); bottom:-100px; right:-100px; animation-delay:-6s; }
-
-  @keyframes float{
-    0%,100%{ transform:translate(0,0) scale(1); }
-    50%{ transform:translate(20px,-25px) scale(1.08); }
-  }
-
-  .restart-btn{
-    position:fixed;
-    top:16px; right:16px;
-    z-index:50;
-    background:rgba(255,255,255,0.08);
-    color:var(--text-muted);
-    border:1px solid rgba(255,255,255,0.15);
-    padding:9px 16px;
-    border-radius:999px;
-    font-size:0.78rem;
-    font-weight:600;
-    backdrop-filter:blur(6px);
-    transition:all .2s ease;
-  }
-  .restart-btn:hover{ color:var(--text-light); border-color:var(--coral); }
-
-  .screen{
-    position:relative;
-    z-index:1;
-    animation: screenIn .5s cubic-bezier(.2,.9,.3,1);
-  }
-  @keyframes screenIn{
-    from{ opacity:0; transform:translateY(14px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-
-  /* ---------- START SCREEN ---------- */
-  .start-screen{
-    min-height:80vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    gap:18px;
-  }
-  .plate{
-    font-size:4.2rem;
-    animation: wobble 3.2s ease-in-out infinite;
-  }
-  @keyframes wobble{
-    0%,100%{ transform:rotate(-6deg) translateY(0); }
-    50%{ transform:rotate(6deg) translateY(-8px); }
-  }
-  .start-screen h1{
-    font-size:clamp(2.1rem, 6vw, 3.2rem);
-    margin:0;
-    color:var(--text-light);
-  }
-  .start-screen h1 span{ color:var(--coral); }
-  .start-screen p{
-    font-size:1.05rem;
-    color:var(--text-muted);
-    margin:0 0 8px;
-  }
-
-  .btn-primary{
-    background:linear-gradient(135deg, var(--coral), var(--coral-deep));
-    color:#fff;
-    font-weight:700;
-    font-size:1.05rem;
-    padding:18px 46px;
-    border-radius:999px;
-    box-shadow:0 14px 30px -10px rgba(255,111,94,0.55);
-    transition:transform .18s ease, box-shadow .18s ease;
-    letter-spacing:0.02em;
-  }
-  .btn-primary:hover{ transform:translateY(-3px) scale(1.02); box-shadow:0 18px 36px -10px rgba(255,111,94,0.65); }
-  .btn-primary:active{ transform:translateY(0) scale(0.99); }
-  .btn-primary:disabled{
-    background:#5a4d61; box-shadow:none; cursor:not-allowed; transform:none; opacity:0.6;
-  }
-
-  .btn-ghost{
-    background:rgba(255,255,255,0.08);
-    color:var(--text-light);
-    font-weight:600;
-    padding:16px 32px;
-    border-radius:999px;
-    border:1px solid rgba(255,255,255,0.18);
-    transition:all .2s ease;
-  }
-  .btn-ghost:hover{ background:rgba(255,255,255,0.15); }
-  .btn-ghost:disabled{ opacity:0.35; cursor:not-allowed; }
-
-  /* ---------- TOP BAR / PROGRESS ---------- */
-  .topbar{
-    display:flex; flex-direction:column; gap:10px; margin-bottom:28px;
-  }
-  .round-label{
-    font-family:'Fraunces', serif;
-    font-size:1rem;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:var(--gold);
-  }
-  .progress-track{
-    display:flex; gap:6px;
-  }
-  .progress-seg{
-    flex:1; height:6px; border-radius:99px;
-    background:rgba(255,255,255,0.12);
-    overflow:hidden;
-  }
-  .progress-seg i{
-    display:block; height:100%; width:0%;
-    background:linear-gradient(90deg, var(--coral), var(--gold));
-    border-radius:99px;
-    transition:width .6s ease;
-  }
-  .selection-counter{
-    font-size:0.92rem;
-    color:var(--text-muted);
-    font-weight:600;
-  }
-  .selection-counter b{ color:var(--mint); font-size:1rem; }
-
-  /* ---------- TURN INTRO ---------- */
-  .turn-screen{
-    min-height:65vh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; gap:26px;
-  }
-  .turn-screen h2{ font-size:1.9rem; margin:0; }
-  .turn-screen .sub{ color:var(--text-muted); margin-top:-14px; }
-  .person-buttons{
-    display:flex; gap:18px; flex-wrap:wrap; justify-content:center;
-  }
-  .person-btn{
-    width:170px; padding:26px 12px;
-    border-radius:var(--radius-md);
-    background:var(--card-bg);
-    color:var(--ink);
-    font-weight:700;
-    font-size:1.15rem;
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    box-shadow:var(--shadow-soft);
-    transition:transform .18s ease, box-shadow .18s ease;
-    border:3px solid transparent;
-  }
-  .person-btn .emoji{ font-size:2rem; }
-  .person-btn.active{ border-color:var(--mint); }
-  .person-btn.active:hover{ transform:translateY(-4px); }
-  .person-btn.waiting{
-    opacity:0.4; filter:grayscale(0.4); cursor:not-allowed;
-  }
-  .person-btn small{ font-weight:500; color:var(--ink-soft); font-size:0.75rem; }
-
-  /* ---------- HANDOFF ---------- */
-  .handoff-screen{
-    min-height:65vh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; gap:20px;
-  }
-  .handoff-screen .icon{ font-size:3rem; animation: pop .5s ease; }
-  @keyframes pop{ from{ transform:scale(0.5); opacity:0;} to{ transform:scale(1); opacity:1;} }
-  .handoff-screen h2{ font-size:1.7rem; margin:0; max-width:420px; }
-  .handoff-screen p{ color:var(--text-muted); max-width:380px; margin:0; }
-
-  /* ---------- VOTING GRID ---------- */
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
-    gap:20px;
-    margin-top:6px;
-  }
-  .ticket{
-    position:relative;
-    background:var(--card-bg);
-    border-radius:var(--radius-lg);
-    padding:22px 22px 20px;
-    color:var(--ink);
-    box-shadow:var(--shadow-soft);
-    display:flex; flex-direction:column; gap:10px;
-    transition:transform .2s ease, box-shadow .2s ease;
-    border:3px solid transparent;
-  }
-  .ticket.selected{
-    border-color:var(--mint);
-    background:var(--card-bg-soft);
-    transform:translateY(-3px);
-  }
-  .ticket.disabled-choice{ opacity:0.5; }
-  .ticket .emoji{ font-size:2.1rem; }
-  .ticket h3{ margin:0; font-size:1.25rem; }
-  .ticket .tag{
-    display:inline-block; width:fit-content;
-    background:rgba(43,24,48,0.08);
-    color:var(--ink-soft);
-    font-size:0.72rem; font-weight:700;
-    letter-spacing:0.05em; text-transform:uppercase;
-    padding:4px 10px; border-radius:999px;
-  }
-  .ticket p.desc{ margin:0; font-size:0.9rem; color:var(--ink-soft); line-height:1.4; flex-grow:1; }
-
-  .ticket-divider{
-    position:relative; height:0;
-    border-top:2px dashed rgba(43,24,48,0.22);
-    margin:6px -22px 4px;
-  }
-  .ticket-divider::before, .ticket-divider::after{
-    content:''; position:absolute; top:-10px;
-    width:20px; height:20px; border-radius:50%;
-    background:var(--bg-deep);
-  }
-  .ticket-divider::before{ left:-10px; }
-  .ticket-divider::after{ right:-10px; }
-
-  .pick-btn{
-    background:var(--ink);
-    color:#fff;
-    font-weight:700;
-    padding:12px 16px;
-    border-radius:999px;
-    font-size:0.92rem;
-    transition:all .18s ease;
-  }
-  .pick-btn:hover{ background:var(--coral-deep); }
-  .ticket.selected .pick-btn{ background:var(--mint-deep); }
-  .pick-btn:disabled{ background:#cfc4d3; color:#8a7d90; cursor:not-allowed; }
-
-  .stamp{
-    position:absolute; top:-14px; right:-10px;
-    background:var(--mint);
-    color:#0d3527;
-    font-weight:800;
-    font-size:0.7rem;
-    letter-spacing:0.05em;
-    padding:8px 12px;
-    border-radius:14px;
-    transform:rotate(8deg);
-    box-shadow:0 8px 16px -6px rgba(0,0,0,0.4);
-    animation: stampIn .35s cubic-bezier(.3,1.6,.6,1);
-  }
-  @keyframes stampIn{
-    from{ transform:rotate(8deg) scale(0); opacity:0; }
-    to{ transform:rotate(8deg) scale(1); opacity:1; }
-  }
-
-  .confirm-wrap{
-    margin-top:30px; display:flex; justify-content:center;
-  }
-
-  /* ---------- RESULTS ---------- */
-  .results-screen h2{ text-align:center; font-size:1.8rem; margin-bottom:4px; }
-  .results-screen .sub{ text-align:center; color:var(--text-muted); margin-bottom:26px; }
-  .result-row{
-    display:flex; align-items:center; gap:14px; margin-bottom:14px;
-    background:rgba(255,255,255,0.05);
-    border-radius:16px; padding:12px 16px;
-    border:1px solid rgba(255,255,255,0.08);
-  }
-  .result-row.advancing{ border-color:var(--mint); background:rgba(95,217,174,0.08); }
-  .result-emoji{ font-size:1.6rem; width:34px; text-align:center; }
-  .result-info{ flex:1; min-width:0; }
-  .result-name{ font-weight:700; font-size:0.98rem; display:flex; align-items:center; gap:8px; }
-  .result-badge{
-    font-size:0.65rem; font-weight:800; letter-spacing:0.05em;
-    background:var(--mint); color:#0d3527; padding:2px 8px; border-radius:999px;
-  }
-  .result-bar-track{
-    height:8px; border-radius:99px; background:rgba(255,255,255,0.1); margin-top:6px; overflow:hidden;
-  }
-  .result-bar-fill{
-    height:100%; border-radius:99px;
-    background:linear-gradient(90deg, var(--gold), var(--coral));
-    width:0%;
-    transition:width .8s cubic-bezier(.2,.9,.3,1);
-  }
-  .result-count{ font-weight:800; font-size:1rem; width:26px; text-align:right; color:var(--text-light); }
-
-  .continue-wrap{ margin-top:30px; display:flex; justify-content:center; }
-
-  /* ---------- TIE ---------- */
-  .tie-screen{ text-align:center; min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; }
-  .tie-screen h2{ font-size:2rem; margin:0; }
-  .tie-options{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
-  .tie-card{
-    background:var(--card-bg); color:var(--ink); border-radius:var(--radius-md);
-    padding:22px 26px; min-width:180px; font-weight:700; font-size:1.1rem;
-    box-shadow:var(--shadow-soft); display:flex; flex-direction:column; gap:10px; align-items:center;
-    transition:transform .18s ease;
-  }
-  .tie-card:hover{ transform:translateY(-4px); }
-  .tie-card .emoji{ font-size:2.2rem; }
-
-  /* ---------- WINNER ---------- */
-  .winner-screen{
-    min-height:75vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; gap:14px; position:relative;
-  }
-  .winner-eyebrow{ letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); font-size:0.85rem; font-weight:700; }
-  .winner-card{
-    background:var(--card-bg); color:var(--ink);
-    border-radius:32px; padding:40px 36px; margin-top:6px;
-    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
-    max-width:420px;
-    animation: winnerPop .6s cubic-bezier(.25,1.4,.4,1);
-  }
-  @keyframes winnerPop{
-    from{ transform:scale(0.7) rotate(-3deg); opacity:0; }
-    to{ transform:scale(1) rotate(0); opacity:1; }
-  }
-  .winner-card .emoji{ font-size:3.6rem; display:block; margin-bottom:6px; }
-  .winner-card h2{ font-size:2rem; margin:0 0 6px; }
-  .winner-card .tag{ margin:0 auto; }
-  .winner-card p.desc{ margin-top:10px; }
-
-  .confetti-layer{
-    position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:5;
-  }
-  .confetti{
-    position:absolute; top:-40px; font-size:1.4rem;
-    animation: fall linear forwards;
-  }
-  @keyframes fall{
-    to{ transform:translateY(110vh) rotate(360deg); opacity:0.2; }
-  }
-
-  footer.hint{
-    text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:36px;
-  }
-
-  /* ---------- RESTART CONFIRM MODAL ---------- */
-  .modal-overlay{
-    position:fixed; inset:0; z-index:100;
-    background:rgba(15,8,20,0.65);
-    backdrop-filter:blur(3px);
-    display:flex; align-items:center; justify-content:center;
-    padding:20px;
-    animation: fadeIn .2s ease;
-  }
-  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
-  .modal-card{
-    background:var(--card-bg); color:var(--ink);
-    border-radius:var(--radius-lg);
-    padding:30px 28px;
-    max-width:340px; width:100%;
-    text-align:center;
-    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
-    animation: winnerPop .3s cubic-bezier(.25,1.4,.4,1);
-  }
-  .modal-card .icon{ font-size:2.2rem; display:block; margin-bottom:8px; }
-  .modal-card h3{ margin:0 0 8px; font-size:1.25rem; }
-  .modal-card p{ margin:0 0 22px; color:var(--ink-soft); font-size:0.92rem; }
-  .modal-actions{ display:flex; gap:12px; justify-content:center; }
-  .modal-actions .btn-primary{ padding:12px 24px; font-size:0.92rem; }
-  .modal-actions .btn-cancel{
-    background:rgba(43,24,48,0.08); color:var(--ink); font-weight:700;
-    padding:12px 24px; border-radius:999px; transition:all .18s ease;
-  }
-  .modal-actions .btn-cancel:hover{ background:rgba(43,24,48,0.15); }
-
-  @media (max-width:520px){
-    .app{ padding:20px 14px 80px; }
-    .person-buttons{ flex-direction:column; align-items:center; }
-    .person-btn{ width:220px; }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
-  }
+:root{--bg:#f3f5f9;--card:#fff;--ink:#131a2a;--mut:#6b748a;--line:#e5e8f0;--acc:#3457d5;--soft:#eaeefc;--up:#0f9f6e;--dn:#e0455a;--side:#fff;color-scheme:light}
+[data-t=dark]{--bg:#0d111c;--card:#151b2a;--ink:#e9ecf5;--mut:#8e98b0;--line:#252d42;--acc:#6f8cff;--soft:#1e2947;--up:#35c995;--dn:#ff6b7d;--side:#111625;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;display:flex;min-height:100vh}
+nav{width:228px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow:auto}
+nav b{font-size:17px;font-weight:800;padding:0 10px 22px}
+nav button{background:0;border:0;color:var(--mut);text-align:left;padding:10px 12px;display:flex;gap:11px;align-items:center}
+nav button::before{content:"▦";font-size:16px;width:18px;text-align:center}
+nav button:nth-of-type(2)::before{content:"⇅"}nav button:nth-of-type(3)::before{content:"▤"}nav button:nth-of-type(4)::before{content:"◔"}nav button:nth-of-type(5)::before{content:"∑"}nav button:nth-of-type(6)::before{content:"✎"}nav button:nth-of-type(7)::before{content:"▣"}nav button:nth-of-type(8)::before{content:"⚙"}
+nav button:hover{background:var(--bg);color:var(--ink)}nav button.on{background:var(--soft);color:var(--acc)}
+main{flex:1;padding:26px 30px;min-width:0;max-width:1440px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:25px;font-weight:800;letter-spacing:-.02em}h3{font-size:15px;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--acc)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.two{grid-template-columns:repeat(auto-fit,minmax(390px,1fr))}.two>.card{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;margin-bottom:16px}
+.grid>.card{margin:0}
+.card small,label{color:var(--mut);font-size:12px;font-weight:600}
+.card strong{display:block;font-size:23px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.kpi{display:flex;justify-content:space-between;align-items:center;gap:10px}.kpi strong{font-size:28px}
+.ring{width:62px;height:62px;flex:none;border-radius:50%;background:conic-gradient(var(--up) calc(var(--v)*1%),var(--dn) 0);mask:radial-gradient(circle,transparent 57%,#000 59%)}
+.bar{height:7px;border-radius:9px;margin-top:10px;background:linear-gradient(90deg,var(--up) calc(var(--v)*1%),var(--dn) 0)}
+.strip{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.strip strong{font-size:18px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+svg{width:100%;height:270px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{min-height:66px;border-radius:9px;border:1px solid var(--line);padding:5px 7px;font-size:11px;color:var(--mut);overflow:hidden;text-align:right}
+.cal b{display:block;font-size:13px;color:var(--ink)}
+.cal .h{min-height:0;border:0;text-align:center}
+.cal .w{background:color-mix(in srgb,var(--up) 16%,var(--card));border-color:var(--up)}
+.cal .l{background:color-mix(in srgb,var(--dn) 16%,var(--card));border-color:var(--dn)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-size:12px}
+tr:hover td{background:var(--soft)}td button{padding:4px 9px;font-size:12px}
+dialog{margin:auto;width:min(600px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px}
+dialog::backdrop{background:#070a12aa;backdrop-filter:blur(3px)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f .all{grid-column:1/-1}
+@media(max-width:760px){body{display:block}nav{width:100%;height:auto;flex-direction:row;padding:8px;z-index:2;border:0;border-bottom:1px solid var(--line)}nav b{display:none}nav button{white-space:nowrap}main{padding:14px}.two{grid-template-columns:1fr}.cal{gap:3px}.cal div{padding:3px;min-height:54px}.cal b{font-size:11px}}
+.th{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.th figure{position:relative}.th img{width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}.th button{position:absolute;top:2px;right:2px;padding:0 7px}.th figcaption{font-size:11px;color:var(--mut)}
+#zoom{width:96vw;max-width:1400px;padding:8px}#zoom img{width:100%;max-height:85vh;object-fit:contain}
+th a{cursor:pointer}.cal div[data-day]{cursor:pointer}.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}input[type=checkbox]{width:auto}
+.bars{display:flex;gap:3px;height:180px}.bars span{flex:1;position:relative;max-width:22px}.bars i{position:absolute;left:0;right:0;background:var(--up);border-radius:3px}
+dialog{max-height:92vh}nav button:nth-of-type(9)::before{content:"⚙"}
+@media print{nav,header button,#print{display:none}.card{break-inside:avoid}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
-
-<div class="blob b1"></div>
-<div class="blob b2"></div>
-<button class="restart-btn" data-action="restart">↺ Zacznij od nowa</button>
-
-<div class="app" id="app"></div>
-
+<nav id="nav"><b>Dziennik tradera</b></nav>
+<main>
+<header><h1 id="title"></h1><div><button id="theme">Jasny / ciemny</button> <button class="pri" id="add">Dodaj transakcję</button></div></header>
+<div id="view"></div>
+</main>
+<dialog id="dlg"><h3>Transakcja</h3><form id="form" class="f"></form></dialog>
+<dialog id="zoom"><form method="dialog"><button>Zamknij</button></form><img id="big" alt="Screen w powiększeniu"></dialog>
 <script>
-(function(){
-  "use strict";
-
-  const RESTAURANTS = [
-    { id:'tuttobene', name:'Tutto Bene', type:'Kuchnia włoska', desc:'Klimatyczne miejsce z włoskim charakterem — dobra opcja na pizzę lub pastę w mieście.', emoji:'🍝' },
-    { id:'malegastro', name:'Małe Gastro', type:'Bistro lokalne', desc:'Kameralny lokal z domowym klimatem i prostym, sycącym menu.', emoji:'🍲' },
-    { id:'asiame', name:'Bar ASIA ME', type:'Kuchnia azjatycka', desc:'Szybkie i aromatyczne dania w azjatyckim stylu.', emoji:'🥢' },
-    { id:'deshikebab', name:'Deshi Kebab', type:'Kebab / kuchnia bliskowschodnia', desc:'Sycące kebaby i dania orientalne w dobrej cenie.', emoji:'🌯' },
-    { id:'verona', name:'Pizzeria Verona', type:'Pizza włoska', desc:'Klasyczna pizzeria z chrupiącym ciastem i szeroką listą smaków.', emoji:'🍕' },
-    { id:'pieczonesmazone', name:'Pieczone i Smażone', type:'Kuchnia domowa', desc:'Solidne, domowe dania na ciepło, prosto z pieca i patelni.', emoji:'🍗' },
-    { id:'kurnik', name:'KURNIK', type:'Dania z kurczaka', desc:'Miejsce dla fanów kurczaka — szybko, smacznie i na wynos.', emoji:'🐔' },
-  ];
-  const byId = id => RESTAURANTS.find(r => r.id === id);
-
-  function requiredCount(round){ return round === 1 ? 3 : round === 2 ? 2 : 1; }
-  function poolSizeAfter(round){ return round === 1 ? 4 : 2; }
-
-  function initialState(){
-    return {
-      phase: 'start',
-      round: 1,
-      expectedPerson: 1,
-      currentPerson: null,
-      pool: RESTAURANTS.map(r => r.id),
-      selections: { 1: [], 2: [] },
-      tempSelection: [],
-      lastCounts: null,
-      advancing: [],
-      winnerId: null,
-    };
-  }
-
-  let state = initialState();
-
-  // ---------- ACTIONS ----------
-  function doStart(){
-    state = initialState();
-    state.phase = 'turnIntro';
-    render();
-  }
-
-  function choosePerson(person){
-    if (person !== state.expectedPerson) return;
-    state.currentPerson = person;
-    state.tempSelection = [];
-    state.phase = 'voting';
-    render();
-  }
-
-  function toggleChoice(id){
-    const req = requiredCount(state.round);
-    const idx = state.tempSelection.indexOf(id);
-    if (idx >= 0){
-      state.tempSelection.splice(idx, 1);
-    } else if (state.tempSelection.length < req){
-      state.tempSelection.push(id);
-    }
-    render();
-  }
-
-  function confirmVote(){
-    const req = requiredCount(state.round);
-    if (state.tempSelection.length !== req) return;
-    state.selections[state.currentPerson] = [...state.tempSelection];
-    if (state.currentPerson === 1){
-      state.expectedPerson = 2;
-      state.phase = 'handoff';
-    } else {
-      computeResults();
-      state.phase = 'results';
-    }
-    render();
-  }
-
-  function proceedFromHandoff(){
-    state.phase = 'turnIntro';
-    render();
-  }
-
-  function computeResults(){
-    const counts = {};
-    state.pool.forEach(id => counts[id] = 0);
-    state.selections[1].forEach(id => counts[id]++);
-    state.selections[2].forEach(id => counts[id]++);
-    const sorted = [...state.pool].sort((a,b) => counts[b]-counts[a]);
-    const n = poolSizeAfter(state.round);
-    const cutoff = counts[sorted[n-1]];
-    const advancing = state.pool.filter(id => counts[id] >= cutoff);
-    state.lastCounts = counts;
-    state.lastSortedOrder = sorted;
-    state.advancing = advancing;
-  }
-
-  function proceedFromResults(){
-    if (state.round < 3){
-      state.round += 1;
-      state.pool = state.advancing;
-      state.selections = { 1: [], 2: [] };
-      state.expectedPerson = 1;
-      state.phase = 'turnIntro';
-      render();
-    } else {
-      const counts = state.lastCounts;
-      const [a,b] = state.pool;
-      if (counts[a] === counts[b]){
-        state.phase = 'tie';
-      } else {
-        state.winnerId = counts[a] > counts[b] ? a : b;
-        state.phase = 'winner';
-      }
-      render();
-      if (state.phase === 'winner') launchConfetti();
-    }
-  }
-
-  function pickTieWinner(id){
-    state.winnerId = id;
-    state.phase = 'winner';
-    render();
-    launchConfetti();
-  }
-
-  function doRestart(){
-    if (state.phase === 'start') return;
-    if (window.confirm('Na pewno zacząć od nowa? Cały postęp głosowania zostanie utracony.')){
-      state = initialState();
-      render();
-    }
-  }
-
-  // ---------- RENDER HELPERS ----------
-  function esc(s){
-    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
-  function topbarHtml(){
-    const segs = [1,2,3].map(i => {
-      const fill = i < state.round ? 100 : (i === state.round ? 100 : 0);
-      return `<div class="progress-seg"><i style="width:${fill}%"></i></div>`;
-    }).join('');
-    return `
-      <div class="topbar">
-        <div class="round-label">Runda ${state.round} / 3</div>
-        <div class="progress-track">${segs}</div>
-      </div>`;
-  }
-
-  function renderStart(){
-    return `
-      <div class="screen start-screen">
-        <div class="plate">🍽️</div>
-        <h1>Gdzie dzisiaj <span>jemy?</span></h1>
-        <p>7 restauracji. 3 rundy. 1 zwycięzca. 🏆</p>
-        <button class="btn-primary" data-action="start">ROZPOCZNIJ</button>
-      </div>`;
-  }
-
-  function renderTurnIntro(){
-    const p1active = state.expectedPerson === 1;
-    return `
-      <div class="screen turn-screen">
-        ${topbarHtml()}
-        <h2>Kto teraz głosuje?</h2>
-        <div class="sub">Podaj telefon właściwej osobie 📱</div>
-        <div class="person-buttons">
-          <button class="person-btn ${p1active ? 'active' : 'waiting'}" data-action="choose-person" data-person="1" ${p1active ? '' : 'disabled'}>
-            <span class="emoji">🙋</span>
-            Osoba 1
-            ${p1active ? '' : '<small>poczekaj na swoją kolej</small>'}
-          </button>
-          <button class="person-btn ${!p1active ? 'active' : 'waiting'}" data-action="choose-person" data-person="2" ${!p1active ? '' : 'disabled'}>
-            <span class="emoji">🙋‍♀️</span>
-            Osoba 2
-            ${!p1active ? '' : '<small>poczekaj na swoją kolej</small>'}
-          </button>
-        </div>
-      </div>`;
-  }
-
-  function renderVoting(){
-    const req = requiredCount(state.round);
-    const chosen = state.tempSelection.length;
-    const cards = state.pool.map(id => {
-      const r = byId(id);
-      const selected = state.tempSelection.includes(id);
-      const maxedOut = !selected && chosen >= req;
-      return `
-        <div class="ticket ${selected ? 'selected' : ''} ${maxedOut ? 'disabled-choice' : ''}">
-          ${selected ? '<div class="stamp">WYBRANO ✓</div>' : ''}
-          <div class="emoji">${r.emoji}</div>
-          <h3>${esc(r.name)}</h3>
-          <span class="tag">${esc(r.type)}</span>
-          <p class="desc">${esc(r.desc)}</p>
-          <div class="ticket-divider"></div>
-          <button class="pick-btn" data-action="toggle" data-id="${r.id}" ${maxedOut ? 'disabled' : ''}>
-            ${selected ? 'Anuluj wybór' : 'Wybierz'}
-          </button>
-        </div>`;
-    }).join('');
-
-    return `
-      <div class="screen voting-screen">
-        ${topbarHtml()}
-        <div class="selection-counter">Osoba ${state.currentPerson} wybiera &nbsp;•&nbsp; Wybrano: <b>${chosen} / ${req}</b></div>
-        <div class="grid" style="margin-top:16px;">${cards}</div>
-        <div class="confirm-wrap">
-          <button class="btn-primary" data-action="confirm-vote" ${chosen === req ? '' : 'disabled'}>Zatwierdź głosy</button>
-        </div>
-      </div>`;
-  }
-
-  function renderHandoff(){
-    return `
-      <div class="screen handoff-screen">
-        <div class="icon">✅</div>
-        <h2>Głos zapisany! Teraz czas na drugą osobę.</h2>
-        <p>Wybory Osoby 1 zostają ukryte do końca rundy.</p>
-        <button class="btn-primary" data-action="proceed-handoff">Dalej</button>
-      </div>`;
-  }
-
-  function renderResults(){
-    const counts = state.lastCounts;
-    const order = state.lastSortedOrder;
-    const maxCount = Math.max(...order.map(id => counts[id]), 1);
-    const rows = order.map(id => {
-      const r = byId(id);
-      const adv = state.advancing.includes(id);
-      const pct = Math.round((counts[id]/maxCount)*100);
-      return `
-        <div class="result-row ${adv ? 'advancing' : ''}">
-          <div class="result-emoji">${r.emoji}</div>
-          <div class="result-info">
-            <div class="result-name">${esc(r.name)} ${adv ? '<span class="result-badge">AWANSUJE</span>' : ''}</div>
-            <div class="result-bar-track"><div class="result-bar-fill" style="width:${pct}%"></div></div>
-          </div>
-          <div class="result-count">${counts[id]}</div>
-        </div>`;
-    }).join('');
-
-    const nextLabel = state.round < 3 ? 'Zobacz kto przechodzi dalej →' : 'Zobacz zwycięzcę 🏆';
-
-    return `
-      <div class="screen results-screen">
-        ${topbarHtml()}
-        <h2>Wyniki rundy ${state.round}</h2>
-        <div class="sub">${state.round < 3 ? poolSizeAfter(state.round) + ' restauracje przechodzą dalej' : 'Ostatnia runda za nami!'}</div>
-        ${rows}
-        <div class="continue-wrap">
-          <button class="btn-primary" data-action="proceed-results">${nextLabel}</button>
-        </div>
-      </div>`;
-  }
-
-  function renderTie(){
-    const [a,b] = state.pool;
-    const ra = byId(a), rb = byId(b);
-    return `
-      <div class="screen tie-screen">
-        <h2>REMIS! 😱 Czas wezwać sędziego!</h2>
-        <div class="sub" style="color:var(--text-muted)">1:1 — wybierzcie zwycięzcę ręcznie</div>
-        <div class="tie-options">
-          <button class="tie-card" data-action="tie-pick" data-id="${ra.id}">
-            <span class="emoji">${ra.emoji}</span>${esc(ra.name)}
-          </button>
-          <button class="tie-card" data-action="tie-pick" data-id="${rb.id}">
-            <span class="emoji">${rb.emoji}</span>${esc(rb.name)}
-          </button>
-        </div>
-      </div>`;
-  }
-
-  function renderWinner(){
-    const r = byId(state.winnerId);
-    return `
-      <div class="screen winner-screen">
-        <div class="winner-eyebrow">Wybraliście!</div>
-        <div class="winner-card">
-          <span class="emoji">🏆</span>
-          <h2>${esc(r.name)}</h2>
-          <span class="tag" style="display:inline-block; background:rgba(43,24,48,0.08); color:var(--ink-soft); font-size:0.72rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; padding:4px 10px; border-radius:999px;">${esc(r.type)}</span>
-          <p class="desc" style="color:var(--ink-soft); font-size:0.95rem;">${esc(r.desc)}</p>
-        </div>
-        <div style="margin-top:26px;">
-          <button class="btn-ghost" data-action="restart">Zagłosujcie jeszcze raz</button>
-        </div>
-        <footer class="hint">Smacznego! 🍽️💕</footer>
-      </div>`;
-  }
-
-  function render(){
-    const app = document.getElementById('app');
-    let html = '';
-    switch(state.phase){
-      case 'start': html = renderStart(); break;
-      case 'turnIntro': html = renderTurnIntro(); break;
-      case 'voting': html = renderVoting(); break;
-      case 'handoff': html = renderHandoff(); break;
-      case 'results': html = renderResults(); break;
-      case 'tie': html = renderTie(); break;
-      case 'winner': html = renderWinner(); break;
-    }
-    app.innerHTML = html;
-    // animate result bars in after paint
-    if (state.phase === 'results'){
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.result-bar-fill').forEach(el => {
-          const w = el.style.width; el.style.width = '0%';
-          requestAnimationFrame(() => { el.style.width = w; });
-        });
-      });
-    }
-  }
-
-  function launchConfetti(){
-    const layer = document.createElement('div');
-    layer.className = 'confetti-layer';
-    document.body.appendChild(layer);
-    const emojis = ['🎉','✨','🍕','💛','🎊','🍗'];
-    for (let i=0; i<28; i++){
-      const span = document.createElement('span');
-      span.className = 'confetti';
-      span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
-      span.style.left = Math.random()*100 + 'vw';
-      span.style.animationDuration = (2.5 + Math.random()*2) + 's';
-      span.style.animationDelay = (Math.random()*0.8) + 's';
-      layer.appendChild(span);
-    }
-    setTimeout(() => layer.remove(), 5000);
-  }
-
-  // ---------- EVENT DELEGATION ----------
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    const action = btn.dataset.action;
-    switch(action){
-      case 'start': doStart(); break;
-      case 'choose-person': choosePerson(Number(btn.dataset.person)); break;
-      case 'toggle': toggleChoice(btn.dataset.id); break;
-      case 'confirm-vote': confirmVote(); break;
-      case 'proceed-handoff': proceedFromHandoff(); break;
-      case 'proceed-results': proceedFromResults(); break;
-      case 'tie-pick': pickTieWinner(btn.dataset.id); break;
-      case 'restart': doRestart(); break;
-    }
-  });
-
-  render();
-})();
+const $=s=>document.querySelector(s),KEY='dziennik-v1';
+let db={trades:[],start:10000,cur:'USD',theme:'dark',notes:{}};
+try{Object.assign(db,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let page='Pulpit',month=new Date(),flt={q:'',r:'',from:'',to:''},calc={risk:100,sl:20,pip:10,fx:1,tp:40};
+let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Nie udało się zapisać. Pobierz kopię w Ustawieniach.')}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+const net=t=>num(t.pnl)-Math.abs(num(t.fees));
+const money=n=>n.toLocaleString('pl-PL',{maximumFractionDigits:2})+' '+esc(db.cur);
+const col=n=>n>0?'up':n<0?'dn':'';
+const sorted=()=>[...db.trades].sort((a,b)=>a.date.localeCompare(b.date));
+const sum=a=>a.reduce((s,t)=>s+net(t),0);
+function stats(a){
+ const w=a.filter(t=>net(t)>0),l=a.filter(t=>net(t)<0),gw=sum(w),gl=-sum(l);
+ let eq=num(db.start),peak=eq,dd=0;
+ a.forEach(t=>{eq+=net(t);peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});
+ const rs=a.filter(t=>num(t.risk)>0).map(t=>net(t)/num(t.risk));
+ return{n:a.length,pnl:sum(a),win:a.length?w.length/a.length*100:0,pf:gl?(gw/gl).toFixed(2):gw?'∞':'0',
+ aw:w.length?gw/w.length:0,al:l.length?-gl/l.length:0,exp:a.length?sum(a)/a.length:0,dd,eq,
+ r:rs.length?(rs.reduce((x,y)=>x+y,0)/rs.length).toFixed(2)+' R':'brak'}
+}
+const card=(n,v,c='')=>`<div class="card"><small>${n}</small><strong class="${c}">${v}</strong></div>`;
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table></div>`;
+function curve(a){
+ let e=num(db.start);const p=[e,...a.map(t=>e+=net(t))];
+ if(p.length<2)return'<p>Dodaj pierwszą transakcję, aby zobaczyć krzywą kapitału.</p>';
+ const lo=Math.min(...p),hi=Math.max(...p),pts=p.map((v,i)=>`${i/(p.length-1)*600},${200-(v-lo)/(hi-lo||1)*190}`).join(' ');
+ return`<svg viewBox="0 0 600 205" preserveAspectRatio="none">${[10,57,105,152,200].map(y=>`<line x1="0" x2="600" y1="${y}" y2="${y}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join('')}<polygon points="0,205 ${pts} 600,205" fill="var(--acc)" opacity=".14"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><small>min ${money(lo)}, maks ${money(hi)}</small>`
+}
+const day=d=>d.slice(0,10);
+function calendar(){
+ const y=month.getFullYear(),m=month.getMonth(),pre=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+ let h=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d=>`<div class="h">${d}</div>`).join('')+'<div class="h"></div>'.repeat(pre),total=0;
+ for(let d=1;d<=len;d++){
+  const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,a=db.trades.filter(t=>day(t.date)===k),s=sum(a);total+=s;
+  h+=`<div data-day="${k}" class="${s>0?'w':s<0?'l':''}">${d}${a.length?`<br><b>${Math.round(s)}</b><br>${a.length} tr.`:''}</div>`
+ }
+ return`<div class="card"><header><button data-m="-1" aria-label="Poprzedni miesiąc">‹</button><h3>${month.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}: <span class="${col(total)}">${money(total)}</span></h3><button data-m="1" aria-label="Następny miesiąc">›</button></header><div class="cal">${h}</div></div>`
+}
+function group(label,fn){
+ const g={};sorted().forEach(t=>(g[fn(t)||'brak']??=[]).push(t));
+ const rows=Object.entries(g).sort((a,b)=>sum(b[1])-sum(a[1])).map(([k,a])=>{const s=stats(a);return`<tr><td>${esc(k)}</td><td>${s.n}</td><td>${s.win.toFixed(0)}%</td><td>${s.pf}</td><td class="${col(s.pnl)}">${money(s.pnl)}</td></tr>`}).join('');
+ return`<div class="card"><h3>${label}</h3>${table(['Nazwa','Liczba','Skuteczność','PF','Wynik'],rows)}</div>`
+}
+function list(){
+ return sorted().reverse().filter(t=>(t.symbol+t.setup+t.notes+t.emotion).toLowerCase().includes(flt.q.toLowerCase())&&(!flt.r||(flt.r==='w'?net(t)>0:net(t)<0))&&(!flt.from||day(t.date)>=flt.from)&&(!flt.to||day(t.date)<=flt.to))
+}
+function rows(a){return a.map(t=>`<tr><td>${esc(t.date.replace('T',' '))}</td><td><b>${esc(t.symbol)}</b></td><td>${esc(t.side)}</td><td>${esc(t.lot)}</td><td>${esc(t.entry)} / ${esc(t.exit)}</td><td>${esc(t.setup)}</td><td>${num(t.risk)?(net(t)/num(t.risk)).toFixed(2):''}</td><td class="${col(net(t))}">${money(net(t))}</td><td>${t.imgs?.length?`<button data-s="${esc(t.id)}">Screeny (${t.imgs.length})</button> `:''}<button data-e="${esc(t.id)}">Edytuj</button> <button data-d="${esc(t.id)}">Usuń</button></td></tr>`).join('')}
+const inp=(id,l,v,type='text')=>`<label>${l}<input id="${id}" type="${type}" value="${esc(v)}" inputmode="${id==='cur'?'text':'decimal'}"></label>`;
+let kind='Przed',IMG={},pics=[],idb;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const tx=(mode,fn)=>new Promise((ok,no)=>{if(!idb)return no();const x=idb.transaction('img',mode);const r=fn(x.objectStore('img'));x.oncomplete=()=>ok(r);x.onerror=x.onabort=()=>no(x.error)});
+let putImg=async(id,d)=>{await tx('readwrite',o=>o.put(d,id));IMG[id]=d};
+let delImg=ids=>{ids.forEach(i=>delete IMG[i]);tx('readwrite',o=>ids.forEach(i=>o.delete(i))).catch(()=>{})};
+const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1920/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88)};
+const safe=d=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(d);
+const thumb=(src,del,cap='')=>safe(src)?`<figure><img src="${src}" data-z alt="Screen">${del===null?'':`<button type="button" data-x="${esc(del)}" aria-label="Usuń screen">×</button>`}<figcaption>${esc(cap)}</figcaption></figure>`:'';
+const showPics=()=>$('#pics').innerHTML=pics.map((p,i)=>thumb(p.d||IMG[p.id],i,p.k||db.ik?.[p.id]||'')).join('');
+async function addFiles(files){
+ const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;
+ try{
+  if($('#dlg').open){for(const f of imgs)pics.push({d:await shrink(f),k:kind});showPics()}
+  else if(page==='Notatki'){const d=$('#nd').value;db.ni??={};for(const f of imgs){const id=uid();await putImg(id,await shrink(f));(db.ni[d]??=[]).push(id)}save();db.nd=d;render();db.nd=''}
+ }catch(e){alert('Nie udało się dodać screena. Sprawdź plik i miejsce w przeglądarce.')}
+}
+document.addEventListener('paste',e=>addFiles(e.clipboardData.files));
+document.addEventListener('click',e=>{if(e.target.matches('img[data-z]')){$('#big').src=e.target.src;$('#zoom').showModal()}});
+const views={
+ Screeny(){const h=sorted().reverse().flatMap(t=>(t.imgs||[]).map(i=>thumb(IMG[i],null,`${db.ik?.[i]||''} ${t.symbol} ${day(t.date)} ${money(net(t))}`))).join('');return`<div class="card">${h?`<div class="th">${h}</div>`:'<p>Brak screenów. Dodaj je w oknie transakcji.</p>'}</div>`},
+ Pulpit(){const a=sorted(),s=stats(a),wl=s.aw-s.al?s.aw/(s.aw-s.al)*100:50,pf=s.pf==='∞'?100:num(s.pf)/(num(s.pf)+1)*100;
+ const k=(n,v,c,x='')=>`<div class="card kpi"><div style="flex:1"><small>${n}</small><strong class="${c}">${v}</strong>${x}</div></div>`;
+ const ring=(n,v,p)=>`<div class="card kpi"><div><small>${n}</small><strong>${v}</strong></div><div class="ring" style="--v:${a.length?p:50}"></div></div>`;
+ return`<div class="grid">${k('Wynik netto',money(s.pnl),col(s.pnl),`<small>Stan konta: ${money(s.eq)}</small>`)}${ring('Skuteczność',s.win.toFixed(1)+'%',s.win)}${ring('Profit factor',s.pf,pf)}${k('Średni zysk / strata',s.al?(s.aw/-s.al).toFixed(2):'0','',`<div class="bar" style="--v:${wl}"></div><small class="up">${money(s.aw)}</small> <small class="dn">${money(s.al)}</small>`)}</div><div class="grid strip">${card('Na transakcję',money(s.exp),col(s.exp))}${card('Maks. obsunięcie',money(s.dd))}${card('Średnie R',s.r)}${card('Transakcje',s.n)}</div><div class="grid two"><div class="card"><h3>Krzywa kapitału</h3>${curve(a)}</div>${calendar()}</div><div class="card"><h3>Ostatnie transakcje</h3>${tbl(a.slice(-5).reverse())}</div>`},
+ Transakcje(){return`<div class="grid"><input id="q" placeholder="Szukaj i naciśnij Enter" value="${esc(flt.q)}"><select id="r"><option value="">Wszystkie</option><option value="w">Zyskowne</option><option value="l">Stratne</option></select><label>Od<input id="from" type="date" value="${flt.from}"></label><label>Do<input id="to" type="date" value="${flt.to}"></label></div><div class="card">${tbl(list())}</div>`},
+ Kalendarz:calendar,
+ Raporty(){return`<div class="grid two">${group('Symbole',t=>t.symbol)}${group('Strategie',t=>t.setup)}${group('Kierunek',t=>t.side)}${group('Emocje',t=>t.emotion)}${group('Dzień tygodnia',t=>new Date(t.date).toLocaleDateString('pl-PL',{weekday:'long'}))}${group('Godzina',t=>t.date.slice(11,13)+':00')}</div>`},
+ 'Kalkulator lota'(){return`<div class="card"><div class="grid"><label>Instrument<select id="preset"><option value="">własny</option><option value="10">EURUSD, GBPUSD, AUDUSD</option><option value="6.5">USDJPY (ok.)</option><option value="7.2">USDCAD (ok.)</option><option value="10">XAUUSD (pips = 0,10)</option></select></label>${inp('risk','Ryzyko ('+esc(db.cur)+')',calc.risk)}${inp('sl','Stop loss (pipsy)',calc.sl)}${inp('tp','Take profit (pipsy)',calc.tp)}${inp('pip','Wartość pipsa 1 lota (USD)',calc.pip)}${inp('fx','Kurs: 1 USD w walucie konta',calc.fx)}</div><div class="grid" id="out"></div><small>Sprawdź wartość pipsa i wielkość kontraktu u swojego brokera.</small></div>`},
+ Notatki(){const d=db.nd||new Date().toLocaleDateString('sv');return`<div class="card"><label>Dzień<input type="date" id="nd" value="${d}"></label><br><label>Plan i wnioski (zapisują się same)<textarea id="note" rows="12">${esc(db.notes[d])}</textarea></label><br><label>Dodaj screeny (można też wkleić Ctrl+V)<input type="file" id="npic" accept="image/*" multiple></label><div class="th">${(db.ni?.[d]||[]).map(i=>thumb(IMG[i],i)).join('')}</div></div>`},
+ Ustawienia(){return`<div class="card"><div class="grid">${inp('start','Kapitał początkowy',db.start)}${inp('cur','Waluta konta',db.cur)}</div><p><button id="json">Pobierz kopię (JSON)</button> <button id="csv">Eksportuj CSV (Excel)</button></p><br><label>Wczytaj kopię JSON albo plik CSV z eksportu<input type="file" id="file" accept=".json,.csv"></label><br><br><button id="wipe" class="dn">Usuń wszystkie dane</button></div>`}
+};
+function out(){
+ const lot=num(calc.risk)/(num(calc.sl)*num(calc.pip)*num(calc.fx)),ok=isFinite(lot)&&lot>0,down=ok?Math.floor(lot*100+1e-9)/100:0,real=down*calc.sl*num(calc.pip)*num(calc.fx);
+ $('#out').innerHTML=card('Wielkość pozycji',down.toFixed(2)+' lota')+card('Faktyczne ryzyko',money(real||0),'dn')+card('Zysk na TP',money(down*num(calc.tp)*num(calc.pip)*num(calc.fx)||0),'up')+card('Zysk do ryzyka',num(calc.sl)?(num(calc.tp)/num(calc.sl)).toFixed(2)+' : 1':'0')+(ok&&!down?'<p class="dn">Nawet 0,01 lota przekracza to ryzyko.</p>':'')
+}
+function render(){
+ document.documentElement.dataset.t=db.theme;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent===page));
+ $('#title').textContent=page;$('#view').innerHTML=views[page]();
+ if($('#r'))$('#r').value=flt.r;
+ if($('#out'))out();
+}
+Object.keys(views).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{page=k;render()};$('#nav').append(b)});
+const fields=[['date','Data i godzina','datetime-local'],['symbol','Symbol'],['side','Kierunek',['Buy','Sell']],['lot','Lot'],['entry','Cena wejścia'],['exit','Cena wyjścia'],['pnl','Zysk / strata (strata z minusem)'],['fees','Prowizja i swap (koszt)'],['risk','Ryzykowana kwota'],['setup','Strategia'],['emotion','Emocje',['Spokój','Pewność','Strach','Chciwość','FOMO','Chęć odegrania']],['notes','Notatka','area']];
+let editing;
+function open(t={}){
+ editing=t.id;
+ const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+ $('#form').innerHTML=fields.map(([k,l,y])=>{const v=esc(t[k]??(k==='date'?now.toISOString().slice(0,16):''));
+  const c=Array.isArray(y)?`<select name="${k}">${y.map(o=>`<option ${o===t[k]?'selected':''}>${o}</option>`).join('')}</select>`:y==='area'?`<textarea name="${k}">${v}</textarea>`:`<input name="${k}" type="${y||'text'}" value="${v}" ${['date','symbol','pnl'].includes(k)?'required':''}>`;
+  return`<label class="${y==='area'?'all':''}">${l}${c}</label>`}).join('')+'<label class="all">Screeny (wybierz pliki lub wklej Ctrl+V)<input type="file" id="fpic" accept="image/*" multiple></label><div class="th all" id="pics"></div><button class="pri">Zapisz</button><button type="button" id="cancel">Anuluj</button>';
+ pics=(t.imgs||[]).map(id=>({id}));showPics();
+ $('#fpic').onchange=e=>{addFiles(e.target.files)};
+ $('#pics').onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){pics.splice(+x,1);showPics()}};
+ $('#cancel').onclick=()=>$('#dlg').close();$('#dlg').showModal();
+}
+$('#form').onsubmit=async e=>{e.preventDefault();const t=Object.fromEntries(new FormData(e.target));t.symbol=t.symbol.toUpperCase();t.id=editing||uid();t.mist=new FormData(e.target).getAll('m');delete t.m;
+ const old=db.trades.find(x=>x.id===t.id)?.imgs||[];
+ try{for(const p of pics)if(!p.id){const id=uid();await putImg(id,p.d);p.id=id}}catch(x){alert('Nie udało się zapisać screena. Transakcja nie została zapisana.');return}
+ t.imgs=pics.map(p=>p.id);db.ik??={};pics.forEach(p=>{if(p.k)db.ik[p.id]=p.k});delImg(old.filter(i=>!t.imgs.includes(i)));db.trades=db.trades.filter(x=>x.id!==t.id).concat(t);save();$('#dlg').close();render()};
+$('#add').onclick=()=>open();
+$('#theme').onclick=()=>{db.theme=db.theme==='light'?'dark':'light';save();render()};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+const cols=['id',...fields.map(f=>f[0])];
+function parseCSV(s){const R=[[]];let c='',q=false;s=s.replace(/^\uFEFF/,'');
+ for(let i=0;i<s.length;i++){const x=s[i];
+  if(q){if(x==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+  else if(x==='"')q=true;else if(x===';'){R.at(-1).push(c);c=''}else if(x==='\n'){R.at(-1).push(c);c='';R.push([])}else if(x!=='\r')c+=x}
+ R.at(-1).push(c);return R.filter(r=>r.length>1)}
+$('#view').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.m){month=new Date(month.getFullYear(),month.getMonth()+ +d.m,1);render()}
+ if(d.s){const t=db.trades.find(t=>t.id===d.s);open(t)}
+ if(d.x&&confirm('Usunąć ten screen?')){const k=$('#nd').value;db.ni[k]=db.ni[k].filter(i=>i!==d.x);delImg([d.x]);save();db.nd=k;render();db.nd=''}
+ if(d.e)open(db.trades.find(t=>t.id===d.e));
+ if(d.d&&confirm('Usunąć tę transakcję?')){delImg(db.trades.find(t=>t.id===d.d)?.imgs||[]);db.trades=db.trades.filter(t=>t.id!==d.d);save();render()}
+ if(b.id==='json')download('dziennik-kopia.json',JSON.stringify({...db,img:IMG}));
+ if(b.id==='csv')download('dziennik.csv','\uFEFF'+[cols,...sorted().map(t=>cols.map(k=>t[k]??''))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'));
+ if(b.id==='wipe'&&confirm('Na pewno usunąć wszystko?')){delImg(Object.keys(IMG));db.trades=[];db.notes={};db.ni={};save();render()}
+};
+$('#view').oninput=e=>{const{id,value}=e.target;
+ if(id==='note'){db.notes[$('#nd').value]=value;save()}
+ if(['risk','sl','tp','pip','fx'].includes(id)){calc[id]=value.replace(',','.');out()}
+};
+$('#view').onchange=async e=>{const{id,value,files}=e.target;
+ if(['q','r','from','to','s','st'].includes(id)){flt[id]=value;render()}
+ if(id==='npic')addFiles(files);
+ if(id==='preset'&&value){calc.pip=value;render()}
+ if(id==='nd'){db.nd=value;render();db.nd=''}
+ if(id==='start'||id==='cur'){db[id]=id==='start'?num(value):value;save()}
+ if(id==='file'&&files[0]){try{const s=await files[0].text();
+  if(files[0].name.toLowerCase().endsWith('.csv')){const[h,...r]=parseCSV(s);if(!h.includes('date')||!h.includes('pnl'))throw 0;
+   r.forEach((row,i)=>{const t=Object.fromEntries(h.map((k,j)=>[k,row[j]??'']));t.id||=Date.now()+'-'+i;const o=db.trades.find(x=>x.id===t.id);db.trades=db.trades.filter(x=>x.id!==t.id).concat({...o,...t})})}
+  else{const j=JSON.parse(s);if(!Array.isArray(j.trades))throw 0;if(!confirm('Zastąpić obecne dane kopią?'))return;const{img={},...rest}=j;for(const[k,v]of Object.entries(img))if(safe(v))await putImg(k,v);Object.assign(db,rest)}
+  save();render();alert('Wczytano.')}catch(x){alert('Nie rozpoznano pliku. Użyj kopii JSON lub CSV z tej strony.')}}
+};
+/* === KONFIGURACJA LOGOWANIA (Supabase). Puste = tryb lokalny bez konta === */
+const SB_URL='',SB_KEY='';
+const INST={XAUUSD:100,EURUSD:100000,GBPUSD:100000,NAS100:1,BTCUSD:1};
+function defaults(){db.inst??={...INST};db.strat??=['Breakout','Pullback','Odwrócenie','Liquidity sweep'];db.tz??='Europe/Warsaw';db.fx??=1;db.trades.forEach(t=>t.side=String(t.side||'BUY').toUpperCase())}
+const EMO=['Spokój','Strach','Chciwość','Frustracja','FOMO','Pewność siebie'],MIST=['Revenge trading','Overtrading','Zbyt wczesne zamknięcie','Przesunięcie Stop Lossa','Brak realizacji planu','Wejście bez potwierdzenia'];
+fields.length=0;fields.push(['date','Otwarcie','datetime-local'],['close','Zamknięcie','datetime-local'],['symbol','Instrument'],['side','Typ',['BUY','SELL']],['entry','Entry'],['exit','Exit'],['sl','Stop Loss'],['tp','Take Profit'],['lot','Lot Size'],['risk','Ryzyko (kwota)'],['pnl','Wynik (liczy się sam, można poprawić)'],['fees','Prowizja i swap'],['setup','Strategia'],['session','Sesja',['Asia','London','New York']],['emotion','Emocje',EMO],['rating','Ocena wykonania',['5','4','3','2','1']],['desc','Opis setupu','area'],['why','Powód wejścia','area'],['whyx','Powód wyjścia','area'],['notes','Notatki','area']);
+cols.splice(1,cols.length,...fields.map(f=>f[0]),'mist');
+const mist=t=>Array.isArray(t.mist)?t.mist:String(t.mist||'').split(',').filter(Boolean);
+const rr=t=>{const r=Math.abs(num(t.entry)-num(t.sl));return num(t.tp)&&num(t.sl)&&r?Math.abs(num(t.tp)-num(t.entry))/r:null};
+const R=t=>num(t.risk)?(net(t)/num(t.risk)).toFixed(2)+' R':'';
+const baseOpen=open;
+open=function(t={}){baseOpen(t);const f=$('#form');
+ const list=(name,a)=>{f[name].setAttribute('list',name+'-l');f.insertAdjacentHTML('beforeend',`<datalist id="${name}-l">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`)};
+ list('symbol',Object.keys(db.inst));list('setup',db.strat);
+ if(!t.id){const n=new Date().toLocaleString('sv',{timeZone:db.tz}).replace(' ','T').slice(0,16),h=+n.slice(11,13);f.date.value=n;f.session.value=h<9?'Asia':h<15?'London':'New York'}
+ $('#pics').insertAdjacentHTML('beforebegin',`<div class="all checks">${MIST.map(m=>`<label><input type="checkbox" name="m" value="${m}" ${mist(t).includes(m)?'checked':''}> ${m}</label>`).join('')}</div><label class="all">Screeny po zamknięciu<input type="file" id="fpic2" accept="image/*" multiple></label><b class="all" id="calc"></b>`);
+ $('#fpic').parentNode.firstChild.textContent='Screeny przed wejściem';
+ kind='Przed';$('#fpic').onchange=e=>{kind='Przed';addFiles(e.target.files)};$('#fpic2').onchange=e=>{kind='Po';addFiles(e.target.files)};
+ f.oninput=e=>{const size=num(db.inst[f.symbol.value.toUpperCase()]),k=num(f.lot.value)*size*num(db.fx),n=e.target.name;
+  if(size&&['symbol','side','entry','exit','sl','lot'].includes(n)){
+   if(f.entry.value&&f.exit.value&&k)f.pnl.value=((num(f.exit.value)-num(f.entry.value))*(f.side.value==='BUY'?1:-1)*k).toFixed(2);
+   if(f.entry.value&&f.sl.value&&k)f.risk.value=(Math.abs(num(f.entry.value)-num(f.sl.value))*k).toFixed(2)}
+  const o=Object.fromEntries(new FormData(f)),p=rr(o);$('#calc').textContent=[R(o)&&'Wynik: '+R(o),p&&'Planowane R:R 1:'+p.toFixed(2)].filter(Boolean).join(', ')};
+};
+let srt=null,asc=true,sel='';
+function tbl(a){if(!a.length)return'<p>Brak transakcji.</p>';
+ const H=[['date','Data'],['symbol','Instrument'],['side','Typ'],['entry','Entry'],['exit','Exit'],['lot','Lot'],['pnl','P&L'],['r','R'],['setup','Strategia']];
+ if(srt){const v=t=>srt==='pnl'?net(t):srt==='r'?net(t)/(num(t.risk)||1):['entry','exit','lot'].includes(srt)?num(t[srt]):String(t[srt]||'');a=[...a].sort((x,y)=>(v(x)>v(y)?1:v(x)<v(y)?-1:0)*(asc?1:-1))}
+ return table([...H.map(([k,l])=>`<a data-k="${k}">${l}${srt===k?(asc?' ▲':' ▼'):''}</a>`),''],a.map(t=>`<tr><td>${esc(t.date.replace('T',' '))}</td><td><b>${esc(t.symbol)}</b></td><td>${esc(t.side)}</td><td>${esc(t.entry)}</td><td>${esc(t.exit)}</td><td>${esc(t.lot)}</td><td class="${col(net(t))}">${money(net(t))}</td><td>${R(t)}</td><td>${esc(t.setup)}</td><td>${t.imgs?.length?`<button data-s="${esc(t.id)}">▣ ${t.imgs.length}</button> `:''}<button data-e="${esc(t.id)}">Edytuj</button> <button data-d="${esc(t.id)}">Usuń</button></td></tr>`).join(''))}
+const baseList=list;
+list=()=>baseList().filter(t=>(!flt.s||t.symbol===flt.s)&&(!flt.st||t.setup===flt.st));
+const baseT=views.Transakcje;
+views.Transakcje=()=>{const o=(id,l,k)=>`<select id="${id}"><option value="">${l}</option>${[...new Set(db.trades.map(t=>t[k]).filter(Boolean))].map(v=>`<option ${flt[id]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;return`<div class="grid">${o('s','Każdy instrument','symbol')}${o('st','Każda strategia','setup')}</div>`+baseT()};
+const byDay=()=>{const g={};sorted().forEach(t=>g[day(t.date)]=(g[day(t.date)]||0)+net(t));return Object.entries(g)};
+function bars(){const d=byDay().slice(-40),m=Math.max(1,...d.map(x=>Math.abs(x[1])));return`<div class="card"><h3>Dzienny P&L</h3><div class="bars">${d.map(([k,v])=>`<i title="${k}: ${money(v)}" style="height:${Math.abs(v)/m*50}%;${v<0?'top:50%;background:var(--dn)':'bottom:50%'}"></i>`).map(x=>`<span>${x}</span>`).join('')}</div></div>`}
+function extra(){const a=sorted(),n=a.map(net),p=a.map(rr).filter(x=>x!==null),d=byDay().sort((x,y)=>y[1]-x[1]),f=x=>x?`${x[0]}: ${money(x[1])}`:'brak';
+ return`<div class="grid strip">${card('Najlepsza transakcja',money(n.length?Math.max(...n):0),'up')}${card('Najgorsza transakcja',money(n.length?Math.min(...n):0),'dn')}${card('Średnie R:R',p.length?'1:'+(p.reduce((x,y)=>x+y,0)/p.length).toFixed(2):'brak')}${card('Najlepszy dzień',f(d[0]),'up')}${card('Najgorszy dzień',f(d.at(-1)),'dn')}</div>`}
+const baseP=views.Pulpit;views.Pulpit=()=>baseP()+extra()+bars();
+const baseCal=calendar;
+calendar=()=>baseCal()+(sel?`<div class="card"><h3>${sel}: ${money(sum(db.trades.filter(t=>day(t.date)===sel)))}</h3>${tbl(db.trades.filter(t=>day(t.date)===sel))}</div>`:'');
+views.Kalendarz=()=>calendar();
+views.Analityka=()=>{const s=stats(sorted());return`<p><button id="print">Raport PDF (drukuj)</button></p><div class="grid strip">${card('Win Rate',s.win.toFixed(1)+'%')}${card('Profit Factor',s.pf)}${card('Średnie R',s.r)}${card('Średni zysk',money(s.aw),'up')}${card('Średnia strata',money(s.al),'dn')}</div>${extra()}<div class="card"><h3>Equity Curve</h3>${curve(sorted())}</div>${bars()}<div class="grid two">${group('Instrumenty',t=>t.symbol)}${group('Sesje',t=>t.session)}${group('Dni tygodnia',t=>new Date(t.date).toLocaleDateString('pl-PL',{weekday:'long'}))}${group('Strategie',t=>t.setup)}${group('BUY vs SELL',t=>t.side)}${group('Ocena wykonania',t=>t.rating)}</div>`};
+views.Psychologia=()=>{const rows=MIST.map(m=>[m,db.trades.filter(t=>mist(t).includes(m))]).sort((a,b)=>b[1].length-a[1].length).map(([m,a])=>`<tr><td>${m}</td><td>${a.length}</td><td>${a.length?stats(a).win.toFixed(0)+'%':''}</td><td class="${col(sum(a))}">${money(sum(a))}</td></tr>`).join('');
+ return`<div class="card"><h3>Błędy i ich wpływ</h3>${table(['Błąd','Ile razy','Skuteczność','Wynik'],rows)}</div><div class="grid two">${group('Emocje',t=>t.emotion)}${group('Czysto czy z błędem',t=>mist(t).length?'Z błędem':'Bez błędów')}</div>`};
+const baseS=views.Ustawienia;
+views.Ustawienia=()=>baseS().replace(/<label>Waluta konta.*?<\/label>/,`<label>Waluta konta<select id="cur">${['USD','EUR','PLN'].map(c=>`<option ${db.cur===c?'selected':''}>${c}</option>`).join('')}</select></label>`)+`<div class="card"><div class="grid"><label>Kurs: 1 USD w walucie konta<input id="fx" value="${esc(db.fx)}"></label><label>Strefa czasowa<select id="tz">${['Europe/Warsaw','Europe/London','America/New_York','Asia/Tokyo','UTC'].map(z=>`<option ${db.tz===z?'selected':''}>${z}</option>`).join('')}</select></label></div><label>Instrumenty (SYMBOL=wielkość kontraktu)<textarea id="inst" rows="6">${esc(Object.entries(db.inst).map(x=>x.join('=')).join('\n'))}</textarea></label><label>Strategie (jedna w linii)<textarea id="strat" rows="5">${esc(db.strat.join('\n'))}</textarea></label><p><button id="xlsx">Eksport do Excela</button> <button id="demo">Dodaj dane demo</button> <button id="nodemo">Usuń dane demo</button> ${SB_URL?'<button id="logout">Wyloguj</button>':''}</p></div>`;
+function demo(){for(let i=0;i<30;i++){const s=Object.keys(INST)[i%3],w=(i*7)%10<6,d=new Date(Date.now()-(30-i)*864e5).toISOString().slice(0,10);
+ db.trades.push({id:'demo'+i,demo:1,date:d+'T'+(9+i%8+'').padStart(2,'0')+':15',symbol:s,side:i%2?'SELL':'BUY',lot:'0.1',risk:'100',pnl:String(w?80+i*29%170:-(60+i*13%45)),setup:db.strat[i%db.strat.length],session:['Asia','London','New York'][i%3],emotion:EMO[i%6],rating:String(1+i%5),mist:w?[]:[MIST[i%6]]})}}
+$('#view').addEventListener('click',async e=>{const k=e.target.closest('[data-k]')?.dataset.k,d=e.target.closest('[data-day]')?.dataset.day,id=e.target.id;
+ if(k){asc=srt===k?!asc:true;srt=k;render()}
+ if(d){sel=d;render()}
+ if(id==='print')print();
+ if(id==='demo'){db.trades=db.trades.filter(t=>!t.demo);demo();save();render()}
+ if(id==='nodemo'){db.trades=db.trades.filter(t=>!t.demo);save();render()}
+ if(id==='xlsx'){if(!window.XLSX)return alert('Brak biblioteki Excel. Sprawdź internet.');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sorted().map(t=>({...Object.fromEntries(cols.map(c=>[c,String(t[c]??'')])),netto:net(t)}))),'Transakcje');XLSX.writeFile(wb,'dziennik.xlsx')}
+ if(id==='logout'){await sb.auth.signOut();location.reload()}});
+$('#view').addEventListener('change',e=>{const{id,value}=e.target,L=value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(id==='inst')db.inst=Object.fromEntries(L.map(x=>x.split('=')).map(([a,b])=>[a.trim().toUpperCase(),num(b)]));
+ else if(id==='strat')db.strat=L;else if(id==='tz'||id==='fx')db[id]=value;else return;save()});
+/* menu */
+$('#nav').querySelectorAll('button').forEach(b=>b.remove());
+['Pulpit','Transakcje','Kalendarz','Analityka','Psychologia','Screeny','Notatki','Kalkulator lota','Ustawienia'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{page=k;render()};$('#nav').append(b)});
+/* chmura */
+let sb,timer;
+if(SB_URL){
+ db={trades:[],start:10000,cur:'USD',theme:'dark',notes:{}};
+ sb=supabase.createClient(SB_URL,SB_KEY);
+ const fail=e=>{if(e)alert('Błąd zapisu w chmurze: '+e.message)};
+ save=()=>{clearTimeout(timer);timer=setTimeout(async()=>fail((await sb.from('journals').upsert({data:db})).error),500)};
+ putImg=async(id,data)=>{const{error}=await sb.from('images').upsert({id,data});if(error)throw error;IMG[id]=data};
+ delImg=ids=>{ids.forEach(i=>delete IMG[i]);if(ids.length)sb.from('images').delete().in('id',ids).then(r=>fail(r.error))};
+ document.body.insertAdjacentHTML('beforeend','<dialog id="auth"><h3>Zaloguj się do dziennika</h3><form class="f" id="af"><input class="all" type="email" name="email" placeholder="E-mail" required><input class="all" type="password" name="password" placeholder="Hasło (min. 8 znaków)" minlength="8" required><button class="pri" value="in">Zaloguj</button><button value="up">Załóż konto</button></form></dialog>');
+ const enter=async()=>{const j=await sb.from('journals').select('data').maybeSingle(),all=[];
+  for(let i=0;;i+=100){const r=await sb.from('images').select('id,data').range(i,i+99);if(j.error||r.error)return alert('Nie udało się pobrać danych. Odśwież stronę.');all.push(...r.data);if(r.data.length<100)break}
+  if(j.data)db=j.data.data;all.forEach(x=>IMG[x.id]=x.data);defaults();$('#auth').close();render()};
+ $('#auth').oncancel=e=>e.preventDefault();$('#auth').showModal();
+ $('#af').onsubmit=async e=>{e.preventDefault();const c=Object.fromEntries(new FormData(e.target));
+  const r=e.submitter.value==='up'?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  if(r.error)alert(r.error.message);else if(r.data.session)enter();else alert('Sprawdź e-mail i potwierdź konto.')};
+ sb.auth.getSession().then(r=>{if(r.data.session)enter()});
+}
+defaults();
+if(!SB_URL&&!db.trades.length&&!db.seen){demo();db.seen=1;save()}
+render();
+if(!SB_URL)try{const q=indexedDB.open('dziennik-img',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>{idb=q.result;const c=idb.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){IMG[r.key]=r.value;r.continue()}else render()}}}catch(e){}
 </script>
 </body>
 </html>
